@@ -7,8 +7,30 @@ const router = Router()
 
 // Password hashing using bcrypt (async, salted)
 const SALT_ROUNDS = 12
+const BCRYPT_PREFIX = '$2b$'
+
 async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS)
+}
+
+// Legacy SHA-256 (pre-migration) — used only for verification then rehash
+function legacyHash(password: string): string {
+  return crypto.createHash('sha256').update(password).digest('hex')
+}
+
+// Verify a password against a stored hash. Handles both bcrypt and legacy SHA-256.
+// On legacy match, rehashes the password with bcrypt transparently.
+async function verifyPassword(password: string, storedHash: string, userId: number): Promise<boolean> {
+  if (storedHash.startsWith(BCRYPT_PREFIX)) {
+    return bcrypt.compare(password, storedHash)
+  }
+  // Legacy SHA-256 hash — verify then migrate
+  if (storedHash === legacyHash(password)) {
+    const newHash = await bcrypt.hash(password, SALT_ROUNDS)
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, userId)
+    return true
+  }
+  return false
 }
 
 function generateToken(): string {
@@ -65,7 +87,7 @@ router.post('/login', async (req: Request, res: Response) => {
     return
   }
 
-  const passwordMatch = await bcrypt.compare(password, user.password_hash)
+  const passwordMatch = await verifyPassword(password, user.password_hash, user.id)
   if (!passwordMatch) {
     res.status(401).json({ error: 'Invalid credentials' })
     return
