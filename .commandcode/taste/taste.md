@@ -1,0 +1,6 @@
+- Giao tiếp bằng tiếng Việt. Confidence: 0.7
+- Muốn toàn bộ giao diện sản phẩm (UI) được dịch sang tiếng Việt, không chỉ riêng ngôn ngữ giao tiếp. Confidence: 0.8
+- Sau khi làm xong công việc, phải verify lại toàn bộ hệ thống (cả backend và frontend) để đảm bảo trang web chạy đúng: kiểm tra server up, test API endpoints, kiểm tra auth flow, xác minh frontend qua HTTP. Confidence: 0.85
+- Rất coi trọng chất lượng thiết kế giao diện (visual design). Khi giao diện xấu, sẵn sàng đầu tư thời gian làm lại toàn bộ thay vì chỉ sửa nhỏ lẻ. Confidence: 0.7
+- Khi redesign, thích phương án toàn diện (làm lại tất cả: màu sắc, typography, layout, animation, component) hơn là chỉ nâng cấp visual bề mặt. Confidence: 0.6
+- Thoải mái với việc được hỏi ý kiến thiết kế qua các câu hỏi trắc nghiệm có cấu trúc (brand color, sidebar style, scope) trước khi bắt đầu thay đổi lớn. Confidence: 0.6

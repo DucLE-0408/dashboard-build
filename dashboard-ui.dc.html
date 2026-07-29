@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/broadsheet-4aa87492-2d83-431b-a315-4fffbf3fc45d/styles.css">
+<script src="_ds/broadsheet-4aa87492-2d83-431b-a315-4fffbf3fc45d/_ds_bundle.js"></script>
+<title>Dashboard-UI</title>
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+::selection{background:color-mix(in srgb, var(--color-accent) 30%, transparent)}
+</style>
+</helmet>
+
+<sc-if value="{{ showLogin }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);display:flex;align-items:center;justify-content:center;padding:var(--space-4)">
+  <div style="width:100%;max-width:380px">
+    <div style="text-align:center;margin-bottom:var(--space-6)">
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:28px;letter-spacing:-0.01em">DASHBOARD·UI</div>
+      <div style="font-style:italic;font-size:13px;opacity:.65;margin-top:5px">Theo dõi mức dùng &amp; chi phí API</div>
+    </div>
+    <div class="card elev-md" style="padding:var(--space-4)">
+      <h5 style="margin-bottom:2px">{{ login.title }}</h5>
+      <p style="font-size:13px;opacity:.7;margin:0 0 var(--space-4)">{{ login.subtitle }}</p>
+      <sc-if value="{{ login.hasError }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:12px;color:var(--color-accent-2-700);margin-bottom:var(--space-3)">{{ login.error }}</div>
+      </sc-if>
+      <div class="field" style="margin-bottom:var(--space-3)">
+        <label>Tên đăng nhập</label>
+        <input class="input" value="{{ login.username }}" onChange="{{ login.onUsernameChange }}" placeholder="username">
+      </div>
+      <div class="field" style="margin-bottom:var(--space-4)">
+        <label>Mật khẩu</label>
+        <input class="input" type="password" value="{{ login.password }}" onChange="{{ login.onPasswordChange }}" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-block" onClick="{{ login.onSubmit }}" disabled="{{ login.loading }}">{{ login.submitLabel }}</button>
+      <div style="text-align:center;margin-top:var(--space-4)">
+        <a href="#" onClick="{{ login.onToggleRegister }}" style="font-size:12px">{{ login.toggleLabel }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ authed }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;background:var(--color-bg);color:var(--color-text)">
+  <header style="padding:var(--space-6) var(--space-4) 0">
+    <div style="height:3px;background:var(--color-text)"></div>
+    <div style="height:1px;background:var(--color-text);margin-bottom:var(--space-3)"></div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2)">
+      <div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:34px;letter-spacing:-0.01em">DASHBOARD·UI</div>
+        <div style="font-style:italic;font-size:14px;opacity:.7;margin-top:2px">Theo dõi mức dùng &amp; chi phí API</div>
+      </div>
+      <div style="text-align:right;font-size:12px;opacity:.6">{{ dateStr }}</div>
+    </div>
+    <div style="height:1px;background:var(--color-divider);margin-top:var(--space-3)"></div>
+    <nav style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3) 0">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="3">
+        <a href="#" onClick="{{ item.onClick }}" style="font-size:14px;color:{{ item.color }};font-weight:{{ item.weight }};padding-bottom:6px;border-bottom:2px solid {{ item.borderColor }}">{{ item.label }}</a>
+      </sc-for>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:var(--space-4)">
+        <button class="btn btn-secondary" onClick="{{ onRefresh }}" disabled="{{ refreshing }}">{{ refreshLabel }}</button>
+        <span style="font-size:12px;opacity:.65">{{ username }}</span>
+        <a href="#" onClick="{{ onLogout }}" style="font-size:12px">Đăng xuất</a>
+      </div>
+    </nav>
+    <div style="height:1px;background:var(--color-divider)"></div>
+  </header>
+
+  <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+  <main style="padding:var(--space-6) var(--space-4) var(--space-8);display:flex;flex-direction:column;gap:var(--space-8);max-width:1180px;margin:0 auto">
+
+    <section>
+      <div style="display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-4)">
+        <h6 style="margin:0">Tổng quan</h6>
+        <span style="font-size:11px;font-style:italic;opacity:.55">số liệu minh hoạ</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6)">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="3">
+          <div>
+            <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:var(--space-2)">{{ k.label }}</div>
+            <sc-if value="{{ k.isFlagship }}" hint-placeholder-val="{{ false }}">
+              <span class="cmyk-num" style="font-size:38px"><span class="paper">{{ k.value }}<span class="plate plate-y" aria-hidden="true" style="color: var(--color-neutral-900); left: 7px; top: 16px; position: absolute">{{ k.value }}</span></span></span>
+            </sc-if>
+            <sc-if value="{{ k.isPlain }}" hint-placeholder-val="{{ true }}">
+              <div style="font-family:var(--font-heading);font-weight:600;font-size:32px;font-variant-numeric:tabular-nums">{{ k.value }}</div>
+            </sc-if>
+            <div style="margin-top:var(--space-3);height:32px">
+              <svg width="100%" height="32" viewBox="0 0 200 40" preserveAspectRatio="none">
+                <path d="{{ k.sparkPath }}" fill="none" stroke="{{ k.sparkColor }}" stroke-width="1.75"></path>
+              </svg>
+            </div>
+            <div style="font-size:12px;opacity:.6;margin-top:var(--space-2)">{{ k.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-4)">Giới hạn sử dụng</h6>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6)">
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="3">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-bottom:8px">
+              <span>{{ l.label }}</span>
+              <span>{{ l.percentLabel }}</span>
+            </div>
+            <div style="height:1px;background:var(--color-divider);position:relative;margin-bottom:8px">
+              <div style="height:2px;margin-top:-1px;background:var(--color-accent);width:{{ l.percent }}%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.6">
+              <span>{{ l.usedLabel }}</span>
+              <span>{{ l.resetLabel }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);flex-wrap:wrap;gap:var(--space-2)">
+        <h6 style="margin:0">Mức dùng theo thời gian</h6>
+        <div class="seg">
+          <sc-for list="{{ rangeOptions }}" as="r" hint-placeholder-count="6">
+            <label class="seg-opt" onClick="{{ r.onClick }}">
+              <input type="radio" name="range" checked="{{ r.checked }}" readOnly="{{ true }}">
+              <span>{{ r.label }}</span>
+            </label>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6)">
+        <sc-for list="{{ charts }}" as="c" hint-placeholder-count="3">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-bottom:var(--space-2)">{{ c.title }}</div>
+            <svg width="100%" height="120" viewBox="0 0 300 120" preserveAspectRatio="none">
+              <line x1="0" y1="119" x2="300" y2="119" stroke="var(--color-divider)"></line>
+              <sc-for list="{{ c.series }}" as="s" hint-placeholder-count="2">
+                <path d="{{ s.path }}" fill="none" stroke="{{ s.color }}" stroke-width="1.75"></path>
+              </sc-for>
+            </svg>
+            <div style="display:flex;gap:var(--space-4);margin-top:6px">
+              <sc-for list="{{ c.series }}" as="s" hint-placeholder-count="2">
+                <span style="font-size:11px;color:{{ s.color }}">■ {{ s.name }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-4)">Nhật ký sử dụng</h6>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th style="text-align:right">Chi phí</th>
+            <th style="text-align:right">Vào</th>
+            <th style="text-align:right">Ra</th>
+            <th style="text-align:right">Độ trễ</th>
+            <th>Model</th>
+            <th>Nhà cung cấp</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ tableRows }}" as="row" hint-placeholder-count="8">
+            <tr>
+              <td>{{ row.time }}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums">{{ row.cost }}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums;opacity:.7">{{ row.input }}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums;opacity:.7">{{ row.output }}</td>
+              <td style="text-align:right;font-variant-numeric:tabular-nums;opacity:.55">{{ row.latency }}</td>
+              <td>{{ row.model }}</td>
+              <td style="opacity:.7">{{ row.provider }}</td>
+              <td style="color:{{ row.statusColor }}">{{ row.statusLabel }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-3)">
+        <span style="font-size:12px;opacity:.6">{{ tableSummary }}</span>
+        <div style="display:flex;align-items:center;gap:var(--space-2)">
+          <button class="btn btn-ghost" onClick="{{ onPrevPage }}" disabled="{{ prevDisabled }}">Trước</button>
+          <sc-for list="{{ pageNumbers }}" as="p" hint-placeholder-count="3">
+            <a href="#" onClick="{{ p.onClick }}" style="font-size:13px;color:{{ p.color }};font-weight:{{ p.weight }};padding:0 4px">{{ p.label }}</a>
+          </sc-for>
+          <button class="btn btn-ghost" onClick="{{ onNextPage }}" disabled="{{ nextDisabled }}">Sau</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isProviders }}" hint-placeholder-val="{{ false }}">
+  <main style="padding:var(--space-6) var(--space-4) var(--space-8);max-width:1180px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-6)">
+      <h6 style="margin:0">Nhà cung cấp</h6>
+      <button class="btn btn-primary" onClick="{{ onToggleAdd }}">{{ addToggleLabel }}</button>
+    </div>
+
+    <sc-if value="{{ showAddProvider }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:var(--space-8);padding-bottom:var(--space-6);border-bottom:1px solid var(--color-divider)">
+        <h5 style="margin-bottom:var(--space-3)">Thêm nhà cung cấp</h5>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)">
+          <div class="field">
+            <label>Loại</label>
+            <select class="input" value="{{ newProviderType }}" onChange="{{ onTypeChange }}">
+              <option value="">Chọn...</option>
+              <sc-for list="{{ providerTypeOptions }}" as="pt" hint-placeholder-count="4">
+                <option value="{{ pt.name }}">{{ pt.name }}</option>
+              </sc-for>
+            </select>
+          </div>
+          <div class="field">
+            <label>API Key</label>
+            <input class="input" type="password" value="{{ newKey }}" onChange="{{ onKeyChange }}" placeholder="sk-...">
+          </div>
+          <div class="field">
+            <label>Base URL</label>
+            <input class="input" value="{{ newBaseUrl }}" onChange="{{ onBaseUrlChange }}" placeholder="https://...">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-4)">
+          <button class="btn btn-secondary" onClick="{{ onCancelAdd }}">Hủy</button>
+          <button class="btn btn-primary" onClick="{{ onAdd }}" disabled="{{ addDisabled }}">Thêm</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ providersEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="text-align:center;padding:var(--space-8) 0">
+        <p style="font-size:14px;opacity:.6;margin-bottom:4px">Chưa có nhà cung cấp nào</p>
+        <p style="font-size:12px;opacity:.45">Thêm một nhà cung cấp để bắt đầu theo dõi</p>
+      </div>
+    </sc-if>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)">
+      <sc-for list="{{ providersList }}" as="p" hint-placeholder-count="3">
+        <div class="card elev-sm">
+          <div class="card-kicker">{{ p.typeLabel }}</div>
+          <div class="card-title">{{ p.name }}</div>
+          <p class="card-body">{{ p.keyMasked }}<br>{{ p.baseUrl }}</p>
+          <div class="card-meta">{{ p.statusLabel }}</div>
+          <div style="display:flex;gap:var(--space-2);margin-top:var(--space-2)">
+            <button class="btn btn-secondary" style="flex:1" onClick="{{ p.onSync }}" disabled="{{ p.syncing }}">{{ p.syncLabel }}</button>
+            <button class="btn btn-ghost" style="color:var(--color-accent-2)" onClick="{{ p.onDelete }}">Xóa</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+  <main style="padding:var(--space-6) var(--space-4) var(--space-8);max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-8)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h6 style="margin:0">Cài đặt</h6>
+      <div style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-secondary" onClick="{{ onReset }}">Đặt lại</button>
+        <button class="btn btn-primary" onClick="{{ onSave }}" disabled="{{ saving }}">{{ saveLabel }}</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasMessage }}" hint-placeholder-val="{{ false }}">
+      <div style="font-size:13px;color:{{ messageColor }}">{{ message }}</div>
+    </sc-if>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-4);opacity:.6">Giới hạn ngân sách</h6>
+      <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Ngân sách hàng tháng</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Chi tối đa mỗi tháng trước khi cảnh báo</p></div>
+          <input class="input" style="width:110px;text-align:right" type="number" min="0" step="1" value="{{ settings.monthly_budget }}" onChange="{{ onMonthlyBudgetChange }}">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Giới hạn hàng tuần</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Ngưỡng chi tối đa mỗi tuần</p></div>
+          <input class="input" style="width:110px;text-align:right" type="number" min="0" step="1" value="{{ settings.weekly_limit }}" onChange="{{ onWeeklyLimitChange }}">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Giới hạn 5 giờ</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Giới hạn mềm cho các khung dùng liên tục</p></div>
+          <input class="input" style="width:110px;text-align:right" type="number" min="0" step="1" value="{{ settings.hourly_limit }}" onChange="{{ onHourlyLimitChange }}">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-4);opacity:.6">Hiển thị</h6>
+      <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Khoảng thời gian mặc định</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Khoảng mặc định cho biểu đồ</p></div>
+          <select class="input" style="width:140px" value="{{ settings.default_range }}" onChange="{{ onDefaultRangeChange }}">
+            <sc-for list="{{ rangeSelectOptions }}" as="o" hint-placeholder-count="6">
+              <option value="{{ o.value }}">{{ o.label }}</option>
+            </sc-for>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Đơn vị tiền tệ</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Đơn vị hiển thị chi phí</p></div>
+          <select class="input" style="width:140px" value="{{ settings.currency }}" onChange="{{ onCurrencyChange }}">
+            <sc-for list="{{ currencyOptions }}" as="c" hint-placeholder-count="5">
+              <option value="{{ c }}">{{ c }}</option>
+            </sc-for>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+          <div><label style="font-size:14px;font-weight:600">Chu kỳ làm mới</label><p style="font-size:12px;opacity:.6;margin:2px 0 0">Tự động làm mới, tính theo giây</p></div>
+          <input class="input" style="width:110px;text-align:right" type="number" min="5" step="5" value="{{ settings.refresh_interval }}" onChange="{{ onRefreshIntervalChange }}">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-3);opacity:.6">Tài khoản</h6>
+      <p style="font-size:13px;opacity:.6;line-height:1.6">Tài khoản người dùng được lưu cục bộ. Đổi mật khẩu và xóa tài khoản thực hiện qua dòng lệnh.</p>
+    </section>
+
+    <section>
+      <h6 style="margin:0 0 var(--space-3);color:var(--color-accent-2-700)">Vùng nguy hiểm</h6>
+      <p style="font-size:13px;opacity:.6;margin-bottom:var(--space-3)">Đặt lại toàn bộ cài đặt về mặc định. Không thể hoàn tác.</p>
+      <button class="btn btn-secondary" style="color:var(--color-accent-2-700);border-color:var(--color-accent-2-300)" onClick="{{ onReset }}">Đặt lại cài đặt</button>
+    </section>
+  </main>
+  </sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dashboard&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;providers&quot;,&quot;settings&quot;],&quot;section&quot;:&quot;Prototype&quot;},&quot;showPrintPlateNumeral&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototype&quot;},&quot;currency&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;USD&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;USD&quot;,&quot;EUR&quot;,&quot;GBP&quot;,&quot;JPY&quot;,&quot;VND&quot;],&quot;section&quot;:&quot;Prototype&quot;}}">
+class Component extends DCLogic {
+  state = {
+    authed: false,
+    page: this.props?.startPage ?? 'dashboard',
+    username: '',
+    password: '',
+    isRegister: false,
+    loginError: '',
+    loginLoading: false,
+    currentUser: '',
+    range: '24h',
+    refreshing: false,
+    tablePage: 1,
+    showAddProvider: false,
+    newProviderType: '',
+    newKey: '',
+    newBaseUrl: '',
+    providers: [
+      { id: 'openrouter', name: 'OpenRouter', typeLabel: 'OpenRouter', apiKey: 'sk-or-v1-8f2a91cd77e6', baseUrl: 'https://openrouter.ai/api/v1', active: true, syncing: false },
+      { id: 'anthropic', name: 'Anthropic', typeLabel: 'Anthropic', apiKey: 'sk-ant-api03-91jd82ka', baseUrl: 'https://api.anthropic.com', active: true, syncing: false },
+      { id: 'openai', name: 'OpenAI', typeLabel: 'OpenAI', apiKey: 'sk-proj-4b7e2fa019', baseUrl: 'https://api.openai.com/v1', active: false, syncing: false },
+    ],
+    settings: {
+      monthly_budget: '10', weekly_limit: '6', hourly_limit: '5',
+      default_range: '24h', currency: this.props?.currency ?? 'USD', refresh_interval: '30',
+    },
+    saving: false,
+    message: null,
+  };
+
+  static PROVIDER_TYPES = [
+    { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' },
+    { name: 'OpenAI', baseUrl: 'https://api.openai.com/v1' },
+    { name: 'Anthropic', baseUrl: 'https://api.anthropic.com' },
+    { name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' },
+  ];
+
+  static RANGES = [
+    { value: '1h', label: '1 giờ' },
+    { value: '6h', label: '6 giờ' },
+    { value: '12h', label: '12 giờ' },
+    { value: '24h', label: '24 giờ' },
+    { value: '7d', label: '7 ngày' },
+    { value: '30d', label: '30 ngày' },
+  ];
+
+  static TOKEN_SPARK = [40,52,48,61,58,70,66,74,80,76,85,90,88,95,101,98,110,105,118,124];
+  static RUNS_SPARK = [12,15,14,18,16,20,19,23,22,26,25,29,28,31,30,34,33,37,36,41];
+  static COST_SPARK = [1.1,1.4,1.3,1.8,1.6,2.1,2.0,2.4,2.6,2.9,2.8,3.2,3.1,3.5,3.4,3.8,3.9,4.2,4.4,4.7];
+  static MODEL_A = [22,28,25,34,31,40,37,45,42,50,48,55];
+  static MODEL_B = [10,14,12,17,15,20,18,22,20,25,23,27];
+  static SPEND_A = [0.4,0.6,0.5,0.8,0.7,1.0,0.9,1.2,1.1,1.4,1.3,1.6];
+  static SPEND_B = [0.1,0.2,0.15,0.25,0.2,0.3,0.28,0.35,0.3,0.4,0.36,0.45];
+  static ALL_TOKENS = [1200,1450,1380,1620,1550,1800,1700,1950,1880,2100,2050,2300];
+
+  static TABLE_ROWS = [
+    { time: '14:32', cost: 0.042, input: '1.2K', output: '340', latency: '820ms', model: 'claude-opus-4.6', provider: 'Anthropic', status: 'success' },
+    { time: '14:28', cost: 0.018, input: '640', output: '120', latency: '410ms', model: 'gpt-4.1', provider: 'OpenAI', status: 'success' },
+    { time: '14:21', cost: 0.031, input: '980', output: '260', latency: '1.1s', model: 'gemini-2.5-pro', provider: 'OpenRouter', status: 'success' },
+    { time: '14:15', cost: 0.000, input: '210', output: '0', latency: '90ms', model: 'gpt-4.1-mini', provider: 'OpenAI', status: 'error' },
+    { time: '14:09', cost: 0.056, input: '1.8K', output: '410', latency: '1.4s', model: 'claude-opus-4.6', provider: 'Anthropic', status: 'success' },
+    { time: '13:58', cost: 0.009, input: '340', output: '80', latency: '260ms', model: 'llama-4-70b', provider: 'OpenRouter', status: 'rate_limited' },
+    { time: '13:44', cost: 0.024, input: '760', output: '190', latency: '640ms', model: 'gpt-4.1', provider: 'OpenAI', status: 'success' },
+    { time: '13:30', cost: 0.038, input: '1.1K', output: '300', latency: '980ms', model: 'claude-opus-4.6', provider: 'Anthropic', status: 'success' },
+  ];
+
+  buildPath(values, w, h, pad) {
+    pad = pad ?? 4;
+    const max = Math.max(...values), min = Math.min(...values);
+    const range = (max - min) || 1;
+    const stepX = (w - 2 * pad) / (values.length - 1);
+    return values.map((v, i) => {
+      const x = pad + i * stepX;
+      const y = h - pad - ((v - min) / range) * (h - 2 * pad);
+      return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+  }
+
+  formatTokens(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return String(n);
+  }
+
+  currencySymbol() {
+    const map = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', VND: '₫' };
+    return map[this.state.settings.currency] ?? '$';
+  }
+
+  formatCost(n) {
+    return this.currencySymbol() + n.toFixed(2);
+  }
+
+  handleLoginChange(field, e) {
+    this.setState({ [field]: e.target.value, loginError: '' });
+  }
+
+  handleLoginSubmit() {
+    if (!this.state.username || !this.state.password) {
+      this.setState({ loginError: 'Vui lòng nhập tên đăng nhập và mật khẩu.' });
+      return;
+    }
+    this.setState({ loginLoading: true });
+    setTimeout(() => {
+      this.setState({ authed: true, loginLoading: false, currentUser: this.state.username, page: 'dashboard' });
+    }, 400);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const showPrint = this.props?.showPrintPlateNumeral ?? true;
+
+    const login = {
+      title: s.isRegister ? 'Tạo tài khoản' : 'Đăng nhập',
+      subtitle: s.isRegister ? 'Nhập thông tin để bắt đầu' : 'Chào mừng trở lại',
+      username: s.username,
+      password: s.password,
+      hasError: !!s.loginError,
+      error: s.loginError,
+      loading: s.loginLoading,
+      submitLabel: s.loginLoading ? 'Đang xử lý...' : (s.isRegister ? 'Tạo tài khoản' : 'Đăng nhập'),
+      toggleLabel: s.isRegister ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký',
+      onUsernameChange: (e) => this.handleLoginChange('username', e),
+      onPasswordChange: (e) => this.handleLoginChange('password', e),
+      onSubmit: () => this.handleLoginSubmit(),
+      onToggleRegister: () => this.setState({ isRegister: !s.isRegister, loginError: '' }),
+    };
+
+    const navDefs = [
+      { key: 'dashboard', label: 'Mức dùng' },
+      { key: 'providers', label: 'Nhà cung cấp' },
+      { key: 'settings', label: 'Cài đặt' },
+    ];
+    const navItems = navDefs.map(n => ({
+      key: n.key, label: n.label,
+      color: s.page === n.key ? 'var(--color-accent)' : 'var(--color-text)',
+      weight: s.page === n.key ? 600 : 400,
+      borderColor: s.page === n.key ? 'var(--color-accent)' : 'transparent',
+      onClick: () => this.setState({ page: n.key }),
+    }));
+
+    const dateStr = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    const totalTokens = 486200, totalRuns = 812, monthlyCost = 4.7, monthlyBudget = parseFloat(s.settings.monthly_budget) || 10;
+    const kpis = [
+      { label: 'Tổng token', value: this.formatTokens(totalTokens), isFlagship: showPrint, isPlain: !showPrint, sparkPath: this.buildPath(Component.TOKEN_SPARK, 200, 40), sparkColor: '#0088b0', sub: '20 ngày gần nhất' },
+      { label: 'Chi phí tháng này', value: this.formatCost(monthlyCost), isFlagship: false, isPlain: true, sparkPath: this.buildPath(Component.COST_SPARK, 200, 40), sparkColor: '#201e1d', sub: this.formatCost(monthlyCost) + ' / ' + this.formatCost(monthlyBudget) + ' — ' + Math.round(monthlyCost / monthlyBudget * 100) + '%' },
+      { label: 'Tổng lượt chạy', value: totalRuns.toLocaleString(), isFlagship: false, isPlain: true, sparkPath: this.buildPath(Component.RUNS_SPARK, 200, 40), sparkColor: '#201e1d', sub: '20 ngày gần nhất' },
+    ];
+
+    const limitDefs = [
+      { key: 'hourly', label: '5 GIỜ', used: 2.1, limit: parseFloat(s.settings.hourly_limit) || 5 },
+      { key: 'weekly', label: 'TUẦN', used: 4.3, limit: parseFloat(s.settings.weekly_limit) || 6, resetsIn: 3 },
+      { key: 'monthly', label: 'THÁNG', used: monthlyCost, limit: monthlyBudget },
+    ];
+    const limits = limitDefs.map(l => {
+      const percent = l.limit > 0 ? Math.min((l.used / l.limit) * 100, 100) : 0;
+      return {
+        label: l.label,
+        percent: percent.toFixed(0),
+        percentLabel: Math.round(percent) + '%',
+        usedLabel: this.formatCost(l.used) + ' / ' + this.formatCost(l.limit),
+        resetLabel: l.resetsIn ? ('reset sau ' + l.resetsIn + 'd') : '',
+      };
+    });
+
+    const rangeOptions = Component.RANGES.map(r => ({
+      value: r.value, label: r.label, checked: s.range === r.value,
+      onClick: () => this.setState({ range: r.value }),
+    }));
+
+    const charts = [
+      { title: 'Lượt gọi theo model', series: [
+        { name: 'claude-opus-4.6', color: '#201e1d', path: this.buildPath(Component.MODEL_A, 300, 120, 8) },
+        { name: 'gpt-4.1', color: '#0088b0', path: this.buildPath(Component.MODEL_B, 300, 120, 8) },
+      ]},
+      { title: 'Chi phí theo model', series: [
+        { name: 'claude-opus-4.6', color: '#201e1d', path: this.buildPath(Component.SPEND_A, 300, 120, 8) },
+        { name: 'gpt-4.1', color: '#0088b0', path: this.buildPath(Component.SPEND_B, 300, 120, 8) },
+      ]},
+      { title: 'Tổng token', series: [
+        { name: 'tất cả model', color: '#0088b0', path: this.buildPath(Component.ALL_TOKENS, 300, 120, 8) },
+      ]},
+    ];
+
+    const statusMap = {
+      success: { label: 'OK', color: 'var(--color-text)' },
+      error: { label: 'Lỗi', color: 'var(--color-accent-2-700)' },
+      rate_limited: { label: 'Giới hạn', color: 'var(--color-accent-700)' },
+    };
+    const pageSize = 5;
+    const totalRows = Component.TABLE_ROWS.length;
+    const pages = Math.ceil(totalRows / pageSize);
+    const startIdx = (s.tablePage - 1) * pageSize;
+    const tableRows = Component.TABLE_ROWS.slice(startIdx, startIdx + pageSize).map(row => ({
+      time: row.time,
+      cost: this.formatCost(row.cost),
+      input: row.input,
+      output: row.output,
+      latency: row.latency,
+      model: row.model,
+      provider: row.provider,
+      statusLabel: statusMap[row.status]?.label ?? row.status,
+      statusColor: statusMap[row.status]?.color ?? 'var(--color-text)',
+    }));
+    const pageNumbers = Array.from({ length: pages }, (_, i) => i + 1).map(p => ({
+      label: String(p), color: p === s.tablePage ? 'var(--color-accent)' : 'var(--color-text)',
+      weight: p === s.tablePage ? 700 : 400,
+      onClick: () => this.setState({ tablePage: p }),
+    }));
+
+    const providerTypeMap = {};
+    Component.PROVIDER_TYPES.forEach(p => providerTypeMap[p.name] = p);
+
+    const providersList = s.providers.map(p => ({
+      id: p.id, name: p.name, typeLabel: p.typeLabel,
+      keyMasked: '•'.repeat(Math.min(p.apiKey.length, 16)) + p.apiKey.slice(-4),
+      baseUrl: p.baseUrl,
+      statusLabel: p.active ? 'Đang hoạt động' : 'Ngừng hoạt động',
+      syncing: p.syncing,
+      syncLabel: p.syncing ? 'Đang đồng bộ...' : 'Đồng bộ',
+      onSync: () => {
+        this.setState({ providers: s.providers.map(x => x.id === p.id ? { ...x, syncing: true } : x) });
+        setTimeout(() => this.setState({ providers: this.state.providers.map(x => x.id === p.id ? { ...x, syncing: false } : x) }), 700);
+      },
+      onDelete: () => this.setState({ providers: this.state.providers.filter(x => x.id !== p.id) }),
+    }));
+
+    return {
+      showLogin: !s.authed,
+      authed: s.authed,
+      login,
+      dateStr,
+      username: s.currentUser,
+      navItems,
+      isDashboard: s.page === 'dashboard',
+      isProviders: s.page === 'providers',
+      isSettings: s.page === 'settings',
+      refreshing: s.refreshing,
+      refreshLabel: s.refreshing ? 'Đang làm mới...' : 'Làm mới',
+      onRefresh: () => { this.setState({ refreshing: true }); setTimeout(() => this.setState({ refreshing: false }), 500); },
+      onLogout: () => this.setState({ authed: false, username: '', password: '', page: 'dashboard' }),
+
+      kpis, limits, rangeOptions, charts,
+      tableRows, tableSummary: totalRows.toLocaleString() + ' bản ghi — trang ' + s.tablePage + '/' + pages,
+      pageNumbers,
+      prevDisabled: s.tablePage <= 1,
+      nextDisabled: s.tablePage >= pages,
+      onPrevPage: () => this.setState({ tablePage: Math.max(1, s.tablePage - 1) }),
+      onNextPage: () => this.setState({ tablePage: Math.min(pages, s.tablePage + 1) }),
+
+      addToggleLabel: s.showAddProvider ? 'Đóng' : '+ Thêm nhà cung cấp',
+      showAddProvider: s.showAddProvider,
+      onToggleAdd: () => this.setState({ showAddProvider: !s.showAddProvider }),
+      onCancelAdd: () => this.setState({ showAddProvider: false, newProviderType: '', newKey: '', newBaseUrl: '' }),
+      providerTypeOptions: Component.PROVIDER_TYPES,
+      newProviderType: s.newProviderType,
+      newKey: s.newKey,
+      newBaseUrl: s.newBaseUrl,
+      addDisabled: !s.newProviderType || !s.newKey,
+      onTypeChange: (e) => {
+        const t = providerTypeMap[e.target.value];
+        this.setState({ newProviderType: e.target.value, newBaseUrl: t ? t.baseUrl : s.newBaseUrl });
+      },
+      onKeyChange: (e) => this.setState({ newKey: e.target.value }),
+      onBaseUrlChange: (e) => this.setState({ newBaseUrl: e.target.value }),
+      onAdd: () => {
+        if (!s.newProviderType || !s.newKey) return;
+        this.setState({
+          providers: [...s.providers, { id: 'p' + Date.now(), name: s.newProviderType, typeLabel: s.newProviderType, apiKey: s.newKey, baseUrl: s.newBaseUrl, active: true, syncing: false }],
+          showAddProvider: false, newProviderType: '', newKey: '', newBaseUrl: '',
+        });
+      },
+      providersEmpty: s.providers.length === 0,
+      providersList,
+
+      settings: s.settings,
+      saving: s.saving,
+      saveLabel: s.saving ? 'Đang lưu...' : 'Lưu',
+      hasMessage: !!s.message,
+      message: s.message?.text,
+      messageColor: s.message?.type === 'error' ? 'var(--color-accent-2-700)' : 'var(--color-accent-700)',
+      onSave: () => { this.setState({ saving: true }); setTimeout(() => this.setState({ saving: false, message: { type: 'success', text: 'Đã lưu cài đặt.' } }), 400); },
+      onReset: () => this.setState({ settings: { monthly_budget: '10', weekly_limit: '6', hourly_limit: '5', default_range: '24h', currency: this.props?.currency ?? 'USD', refresh_interval: '30' }, message: null }),
+      onMonthlyBudgetChange: (e) => this.setState({ settings: { ...s.settings, monthly_budget: e.target.value } }),
+      onWeeklyLimitChange: (e) => this.setState({ settings: { ...s.settings, weekly_limit: e.target.value } }),
+      onHourlyLimitChange: (e) => this.setState({ settings: { ...s.settings, hourly_limit: e.target.value } }),
+      onDefaultRangeChange: (e) => this.setState({ settings: { ...s.settings, default_range: e.target.value } }),
+      onCurrencyChange: (e) => this.setState({ settings: { ...s.settings, currency: e.target.value } }),
+      onRefreshIntervalChange: (e) => this.setState({ settings: { ...s.settings, refresh_interval: e.target.value } }),
+      rangeSelectOptions: Component.RANGES,
+      currencyOptions: ['USD', 'EUR', 'GBP', 'JPY', 'VND'],
+    };
+  }
+}
+</script>
+</body>
+</html>

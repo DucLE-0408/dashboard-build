@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(npm:*)",
+      "Shell(kill:*)",
+      "powershell",
+      "Shell(npx tsx server/index.ts)",
+      "Shell(npx vite --port 5173)",
+      "Shell(npx tsc --noEmit 2 >& 1)",
+      "Shell(npx vite build 2 >& 1)",
+      "Shell(curl -s http://localhost:3001/api/health 2 >& 1)",
+      "Shell(curl -s -o /dev/null -w %{http_code} http://localhost:5173 2 >& 1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
